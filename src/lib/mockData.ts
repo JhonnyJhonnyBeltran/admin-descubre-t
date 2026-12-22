@@ -1,4 +1,4 @@
-import type { QuizSubmission, RaffleEntry } from "@/types/dashboard";
+import type { QuizSubmission } from "@/types/dashboard";
 
 const RESULTS = [
   "Sanitaria",
@@ -43,21 +43,6 @@ export function mockQuizSubmissions(): QuizSubmission[] {
       edad: pick(EDADES),
       duration_seconds: Math.floor(120 + Math.random() * 600),
       metadata: null,
-      created_at: created.toISOString(),
-    });
-  }
-  return items.sort((a, b) => b.created_at.localeCompare(a.created_at));
-}
-
-export function mockRaffleEntries(): RaffleEntry[] {
-  const now = Date.now();
-  const items: RaffleEntry[] = [];
-  for (let i = 0; i < 64; i++) {
-    const created = new Date(now - Math.floor(Math.random() * 45) * 86400000);
-    items.push({
-      id: crypto.randomUUID(),
-      nombre_completo: `Alumno ${i + 1}`,
-      email: `alumno${i + 1}@example.com`,
       created_at: created.toISOString(),
     });
   }

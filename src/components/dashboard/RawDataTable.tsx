@@ -1,15 +1,12 @@
-import { useState } from "react";
-import { Download, Table2 } from "lucide-react";
+import { Download } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import type { QuizSubmission, RaffleEntry } from "@/types/dashboard";
+import type { QuizSubmission } from "@/types/dashboard";
 import { formatDuration } from "@/lib/format";
 
 interface Props {
   submissions: QuizSubmission[];
-  entries: RaffleEntry[];
 }
 
 /* ─── helpers ──────────────────────────────────────────────────── */
@@ -129,92 +126,12 @@ function QuizTable({ submissions }: { submissions: QuizSubmission[] }) {
   );
 }
 
-/* ─── Raffle table ──────────────────────────────────────────────── */
-
-function RaffleTable({ entries }: { entries: RaffleEntry[] }) {
-  const RAFFLE_HEADERS = ["Nombre", "Edad", "Email", "Fecha"];
-
-  function exportRaffle() {
-    const rows: (string | null)[][] = [
-      RAFFLE_HEADERS,
-      ...entries.map((e) => [e.nombre_completo, e.edad, e.email, fmtDate(e.created_at)]),
-    ];
-    downloadCsv(`sorteo_${Date.now()}.csv`, rows);
-  }
-
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">{entries.length}</span> registros
-        </p>
-        <Button variant="outline" size="sm" onClick={exportRaffle} className="rounded-full gap-2">
-          <Download className="h-4 w-4" />
-          Exportar CSV
-        </Button>
-      </div>
-
-      <div className="overflow-auto rounded-2xl border border-border" style={{ maxHeight: "68vh" }}>
-        <table className="w-full text-xs">
-          <thead className="sticky top-0 z-10 bg-muted/90 backdrop-blur-sm text-muted-foreground">
-            <tr>
-              {RAFFLE_HEADERS.map((h) => (
-                <Th key={h}>{h}</Th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {entries.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={RAFFLE_HEADERS.length}
-                  className="px-4 py-10 text-center text-muted-foreground"
-                >
-                  Sin datos
-                </td>
-              </tr>
-            ) : (
-              entries.map((e) => (
-                <tr key={e.id} className="hover:bg-muted/40 transition-colors">
-                  <Td bold>{e.nombre_completo ?? "—"}</Td>
-                  <Td mono>{e.edad ?? "—"}</Td>
-                  <Td>{e.email ?? "—"}</Td>
-                  <Td>{fmtDate(e.created_at)}</Td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
 /* ─── Main export ───────────────────────────────────────────────── */
 
-export function RawDataTable({ submissions, entries }: Props) {
-  const [tab, setTab] = useState<"quiz" | "raffle">("quiz");
-
+export function RawDataTable({ submissions }: Props) {
   return (
     <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)]">
-
-      <Tabs value={tab} onValueChange={(v) => setTab(v as "quiz" | "raffle")}>
-        <TabsList className="mb-4">
-          <TabsTrigger value="quiz">
-            Cuestionarios ({submissions.length})
-          </TabsTrigger>
-          <TabsTrigger value="raffle">
-            Sorteo ({entries.length})
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="quiz">
-          <QuizTable submissions={submissions} />
-        </TabsContent>
-        <TabsContent value="raffle">
-          <RaffleTable entries={entries} />
-        </TabsContent>
-      </Tabs>
+      <QuizTable submissions={submissions} />
     </div>
   );
 }

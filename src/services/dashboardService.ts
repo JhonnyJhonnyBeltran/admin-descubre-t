@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import type { DashboardFilters, QuizSubmission, RaffleEntry } from "@/types/dashboard";
+import type { DashboardFilters, QuizSubmission } from "@/types/dashboard";
 
 function applyFilters<T>(query: T, filters: DashboardFilters): T {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -48,18 +48,3 @@ export async function fetchQuizSubmissions(filters: DashboardFilters): Promise<Q
   return (data as QuizSubmission[]) ?? [];
 }
 
-export async function fetchRaffleEntries(
-  filters: Pick<DashboardFilters, "from" | "to">,
-): Promise<RaffleEntry[]> {
-  let q = supabase
-    .from("raffle_entries")
-    .select("id, nombre_completo, email, edad, created_at")
-    .order("created_at", { ascending: false })
-    .limit(5000);
-  if (filters.from) q = q.gte("created_at", `${filters.from}T00:00:00Z`);
-  if (filters.to) q = q.lte("created_at", `${filters.to}T23:59:59Z`);
-
-  const { data, error } = await q;
-  if (error) throw error;
-  return (data as RaffleEntry[]) ?? [];
-}

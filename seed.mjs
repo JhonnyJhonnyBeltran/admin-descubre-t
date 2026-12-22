@@ -1,4 +1,4 @@
-// seed.mjs — poblar quiz_submissions y raffle_entries con datos realistas
+// seed.mjs — poblar quiz_submissions con datos realistas
 // Ejecutar: node seed.mjs
 
 const SUPABASE_URL = "https://sfiqxtnrqstnpxjotgfk.supabase.co";
@@ -40,17 +40,6 @@ const CENTROS = [
 
 const GENEROS = ["Femenino", "Masculino", "No binario", "Prefiero no decirlo"];
 const EDADES  = ["<14", "14-15", "16-17", "18-20", ">20"];
-
-const NOMBRES = [
-  "Ana García","Carlos López","María Martínez","Juan Rodríguez","Laura Sánchez",
-  "Pedro Jiménez","Isabel Fernández","Antonio González","Carmen Díaz","José Moreno",
-  "Lucía Álvarez","Manuel Romero","Sara Alonso","David Torres","Elena Ramírez",
-  "Francisco Navarro","Marta Domínguez","Rafael Ruiz","Andrea Herrera","Alejandro Molina",
-  "Cristina Ortega","Miguel Delgado","Patricia Castro","Javier Vargas","Silvia Ramos",
-  "Alberto Gutiérrez","Raquel Mendoza","Fernando Medina","Nuria Aguilar","Óscar Ríos",
-  "Beatriz Castillo","Iván Blanco","Natalia Suárez","Rubén Ibáñez","Vanessa Garrido",
-  "Hugo Muñoz","Claudia León","Adrián Guerrero","Lorena Peña","Roberto Campos",
-];
 
 // ── Utilidades ──────────────────────────────────────────────────────────────
 
@@ -97,17 +86,6 @@ function makeSubmission() {
   };
 }
 
-function makeRaffleEntry(i) {
-  const nombre = pick(NOMBRES);
-  const parts = nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(" ");
-  return {
-    id: uuid(),
-    nombre_completo: nombre,
-    email: `${parts[0]}.${parts[1]}${i}@gmail.com`,
-    created_at: randomDate(90),
-  };
-}
-
 // ── Inserción por lotes ─────────────────────────────────────────────────────
 
 async function insertBatch(table, rows) {
@@ -125,7 +103,6 @@ async function insertBatch(table, rows) {
 
 async function seed() {
   const QUIZ_COUNT   = 300;
-  const RAFFLE_COUNT = 85;
   const BATCH        = 50;
 
   console.log(`\n🌱 Generando ${QUIZ_COUNT} cuestionarios...`);
@@ -136,17 +113,8 @@ async function seed() {
     console.log(`   ✔ Cuestionarios ${i + 1}–${Math.min(i + BATCH, QUIZ_COUNT)}`);
   }
 
-  console.log(`\n🎟  Generando ${RAFFLE_COUNT} inscripciones al sorteo...`);
-  const entries = Array.from({ length: RAFFLE_COUNT }, (_, i) => makeRaffleEntry(i));
-  for (let i = 0; i < entries.length; i += BATCH) {
-    const chunk = entries.slice(i, i + BATCH);
-    await insertBatch("raffle_entries", chunk);
-    console.log(`   ✔ Sorteo ${i + 1}–${Math.min(i + BATCH, RAFFLE_COUNT)}`);
-  }
-
   console.log("\n✅ Seed completado.");
   console.log(`   Quiz submissions : ${QUIZ_COUNT}`);
-  console.log(`   Raffle entries   : ${RAFFLE_COUNT}`);
 }
 
 seed().catch(err => {

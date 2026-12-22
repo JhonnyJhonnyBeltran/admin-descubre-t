@@ -15,14 +15,6 @@ export interface QuizSubmission {
   created_at: string;
 }
 
-export interface RaffleEntry {
-  id: string;
-  nombre_completo: string | null;
-  email: string | null;
-  edad: string | null;
-  created_at: string;
-}
-
 export interface DashboardFilters {
   from: string | null; // ISO date yyyy-mm-dd
   to: string | null;

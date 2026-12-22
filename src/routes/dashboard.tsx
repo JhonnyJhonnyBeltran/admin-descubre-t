@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Users, Ticket, Timer, Trophy, Building2, Smile } from "lucide-react";
+import { Users, Timer, Trophy, Building2, Smile } from "lucide-react";
 import PageHeader from "@/components/dashboard/DashboardHeader";
 import { FiltersBar } from "@/components/dashboard/FiltersBar";
 import { StatsCards, KpiCard } from "@/components/dashboard/StatsCards";
@@ -8,11 +8,10 @@ import { ActivityChart } from "@/components/dashboard/ActivityChart";
 import { ResultsChart } from "@/components/dashboard/ResultsChart";
 import { ProfileCharts } from "@/components/dashboard/ProfileCharts";
 import { RecentSubmissionsTable } from "@/components/dashboard/RecentSubmissionsTable";
-import { RaffleStatsCard } from "@/components/dashboard/RaffleStatsCard";
 import { RawDataTable } from "@/components/dashboard/RawDataTable";
 import { DashboardSkeleton, ErrorState } from "@/components/dashboard/States";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { useQuizSubmissions, useRaffleEntries } from "@/hooks/useDashboardData";
+import { useQuizSubmissions } from "@/hooks/useDashboardData";
 import { useFilterContext } from "@/contexts/FilterContext";
 import { useAuth } from "@/hooks/useAuth";
 import { EMPTY_FILTERS, type DashboardFilters } from "@/types/dashboard";
@@ -63,15 +62,12 @@ function DashboardPage() {
 
   const quiz = useQuizSubmissions(filters, session);
   const allQuiz = useQuizSubmissions(EMPTY_FILTERS, session);
-  const raffle = useRaffleEntries({ from: filters.from, to: filters.to }, session);
 
   const submissions = quiz.data ?? [];
   const allSubmissions = allQuiz.data ?? [];
-  const entries = raffle.data ?? [];
 
   const kpis = useMemo(() => {
     const total = submissions.length;
-    const totalRaffle = entries.length;
     const durations = submissions
       .map((s) => s.duration_seconds)
       .filter((d): d is number => typeof d === "number" && d > 0);
@@ -96,7 +92,6 @@ function DashboardPage() {
 
     return {
       total,
-      totalRaffle,
       avg,
       min,
       max,
@@ -107,7 +102,7 @@ function DashboardPage() {
       satisfiedTotal: answered.length,
       satisfiedPct: answered.length ? satisfied / answered.length : null,
     };
-  }, [submissions, entries]);
+  }, [submissions]);
 
   if (authLoading || !session) {
     return (
@@ -117,8 +112,8 @@ function DashboardPage() {
     );
   }
 
-  const isLoading = quiz.isLoading || raffle.isLoading;
-  const error = quiz.error || raffle.error;
+  const isLoading = quiz.isLoading;
+  const error = quiz.error;
 
   return (
     <div className="min-h-screen p-4 md:p-8" style={{ background: "var(--gradient-soft)" }}>
@@ -138,7 +133,6 @@ function DashboardPage() {
               message={(error as Error).message}
               onRetry={() => {
                 quiz.refetch();
-                raffle.refetch();
               }}
             />
           ) : isLoading ? (
@@ -191,7 +185,7 @@ function DashboardPage() {
                   />
                 </StatsCards>
 
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4">
                   <ActivityChart
                     title="Cuestionarios completados"
                     description="Evolución de envíos en el tiempo"
@@ -199,14 +193,6 @@ function DashboardPage() {
                     from={filters.from}
                     to={filters.to}
                     color="orange"
-                  />
-                  <ActivityChart
-                    title="Inscripciones al sorteo"
-                    description="Evolución de participantes"
-                    dates={entries.map((e) => e.created_at)}
-                    from={filters.from}
-                    to={filters.to}
-                    color="blue"
                   />
                 </div>
 
@@ -241,18 +227,13 @@ function DashboardPage() {
 
                 <section id="perfiles" />
 
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:items-start">
-                  <div className="lg:col-span-2">
-                    <RecentSubmissionsTable submissions={submissions} />
-                  </div>
-                  <RaffleStatsCard entries={entries} />
-                </div>
+                <RecentSubmissionsTable submissions={submissions} />
               </TabsContent>
 
               {/* ── Datos crudos tab ── */}
               <TabsContent value="raw" className="mt-4">
                 <div id="datos" />
-                <RawDataTable submissions={submissions} entries={entries} />
+                <RawDataTable submissions={submissions} />
               </TabsContent>
             </>
           )}

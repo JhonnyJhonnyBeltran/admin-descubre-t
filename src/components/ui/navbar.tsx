@@ -65,16 +65,6 @@ export function Navbar() {
               Datos
             </Link>
           </li>
-          <li>
-            <Link
-              to="/sorteo"
-              className={`inline-flex min-h-10 items-center rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground ${
-                isActive("/sorteo") ? "bg-accent text-accent-foreground" : ""
-              }`}
-            >
-              Sorteo
-            </Link>
-          </li>
         </ul>
         <div className="flex items-center justify-between gap-3 lg:justify-end">
           {username && (

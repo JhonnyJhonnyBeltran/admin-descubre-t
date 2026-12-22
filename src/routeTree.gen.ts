@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SorteoRouteImport } from './routes/sorteo'
 import { Route as PerfilesRouteImport } from './routes/perfiles'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DatosRouteImport } from './routes/datos'
@@ -17,11 +16,6 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CiclosRouteImport } from './routes/ciclos'
 import { Route as IndexRouteImport } from './routes/index'
 
-const SorteoRoute = SorteoRouteImport.update({
-  id: '/sorteo',
-  path: '/sorteo',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PerfilesRoute = PerfilesRouteImport.update({
   id: '/perfiles',
   path: '/perfiles',
@@ -60,7 +54,6 @@ export interface FileRoutesByFullPath {
   '/datos': typeof DatosRoute
   '/login': typeof LoginRoute
   '/perfiles': typeof PerfilesRoute
-  '/sorteo': typeof SorteoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -69,7 +62,6 @@ export interface FileRoutesByTo {
   '/datos': typeof DatosRoute
   '/login': typeof LoginRoute
   '/perfiles': typeof PerfilesRoute
-  '/sorteo': typeof SorteoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -79,27 +71,12 @@ export interface FileRoutesById {
   '/datos': typeof DatosRoute
   '/login': typeof LoginRoute
   '/perfiles': typeof PerfilesRoute
-  '/sorteo': typeof SorteoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/ciclos'
-    | '/dashboard'
-    | '/datos'
-    | '/login'
-    | '/perfiles'
-    | '/sorteo'
+  fullPaths: '/' | '/ciclos' | '/dashboard' | '/datos' | '/login' | '/perfiles'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/ciclos'
-    | '/dashboard'
-    | '/datos'
-    | '/login'
-    | '/perfiles'
-    | '/sorteo'
+  to: '/' | '/ciclos' | '/dashboard' | '/datos' | '/login' | '/perfiles'
   id:
     | '__root__'
     | '/'
@@ -108,7 +85,6 @@ export interface FileRouteTypes {
     | '/datos'
     | '/login'
     | '/perfiles'
-    | '/sorteo'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -118,18 +94,10 @@ export interface RootRouteChildren {
   DatosRoute: typeof DatosRoute
   LoginRoute: typeof LoginRoute
   PerfilesRoute: typeof PerfilesRoute
-  SorteoRoute: typeof SorteoRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sorteo': {
-      id: '/sorteo'
-      path: '/sorteo'
-      fullPath: '/sorteo'
-      preLoaderRoute: typeof SorteoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/perfiles': {
       id: '/perfiles'
       path: '/perfiles'
@@ -182,7 +150,6 @@ const rootRouteChildren: RootRouteChildren = {
   DatosRoute: DatosRoute,
   LoginRoute: LoginRoute,
   PerfilesRoute: PerfilesRoute,
-  SorteoRoute: SorteoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

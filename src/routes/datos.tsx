@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { RawDataTable } from "@/components/dashboard/RawDataTable";
 import PageHeader from "@/components/dashboard/DashboardHeader";
-import { useQuizSubmissions, useRaffleEntries } from "@/hooks/useDashboardData";
+import { useQuizSubmissions } from "@/hooks/useDashboardData";
 import { useAuth } from "@/hooks/useAuth";
 import { DashboardSkeleton, ErrorState } from "@/components/dashboard/States";
 
@@ -21,13 +21,11 @@ function DatosPage() {
   }, [authLoading, session, navigate]);
 
   const quiz = useQuizSubmissions(undefined, session);
-  const raffle = useRaffleEntries(undefined, session);
 
   const submissions = quiz.data ?? [];
-  const entries = raffle.data ?? [];
 
-  const isLoading = quiz.isLoading || raffle.isLoading;
-  const error = quiz.error || raffle.error;
+  const isLoading = quiz.isLoading;
+  const error = quiz.error;
 
   if (authLoading || !session) {
     return (
@@ -53,13 +51,12 @@ function DatosPage() {
             message={(error as Error).message}
             onRetry={() => {
               quiz.refetch();
-              raffle.refetch();
             }}
           />
         ) : isLoading ? (
           <DashboardSkeleton />
         ) : (
-          <RawDataTable submissions={submissions} entries={entries} />
+          <RawDataTable submissions={submissions} />
         )}
       </div>
     </div>
